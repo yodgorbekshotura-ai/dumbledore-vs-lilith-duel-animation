@@ -1,0 +1,14 @@
+# rendered output, all rebuilt from source
+*.mp4
+*.m4a
+*.wav
+*.log
+vo/
+vo.js
+stills/
+spec.png
+list*.txt
+node_modules/
+__pycache__/
+.env
+.env.*
