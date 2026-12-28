@@ -42,6 +42,13 @@ class MagicScene {
     private int nextSpark;
 
     private Picture picture;
+    /** Seconds before moving on by itself; 0 means it waits for the person. */
+    float autoEvery;
+    /** Called, while drawing, when the picture moved on by itself. */
+    Runnable onAuto = () -> { };
+    private float shownFor;
+    private boolean fetching;
+    private volatile Fetched fetched;
     private Bitmap now, before;
     private float fade = 1, clock, reveal = REVEAL;
     private float tiltX, tiltY, wantX, wantY;
@@ -85,11 +92,46 @@ class MagicScene {
         show(all.get(Math.floorMod(Picture.find(all, picture) + step, all.size())));
     }
 
-    void show(Picture p) {
+    void show(Picture p) { show(p, load(p)); }
+
+    private void show(Picture p, Bitmap b) {
         picture = p;
         before = now;
-        now = load(p);
+        now = b;
         fade = 0;
+        shownFor = 0;
+    }
+
+    private static class Fetched {
+        final Picture from, picture;
+        final Bitmap bitmap;
+
+        Fetched(Picture from, Picture picture, Bitmap bitmap) {
+            this.from = from;
+            this.picture = picture;
+            this.bitmap = bitmap;
+        }
+    }
+
+    /** Moves on when the time is up. The next picture is read in the background so the sparks never stutter. */
+    private void advance(float dt) {
+        Fetched f = fetched;
+        if (f != null) {
+            fetched = null;
+            fetching = false;
+            if (autoEvery > 0 && f.from == picture) {     // otherwise the person got there first
+                show(f.picture, f.bitmap);
+                onAuto.run();
+            }
+        }
+        shownFor += dt;
+        if (autoEvery <= 0 || shownFor < autoEvery || fetching) return;
+        fetching = true;
+        Picture from = picture;
+        new Thread(() -> {
+            Picture next = Picture.after(context, from.key());
+            fetched = new Fetched(from, next, load(next));
+        }).start();
     }
 
     /** Plays the opening: the picture bursts out of the dark in a ring of sparks. */
@@ -113,6 +155,7 @@ class MagicScene {
     void draw(Canvas c, int w, int h, float seconds) {
         float dt = Math.max(0, Math.min(.1f, seconds));     // a long pause must not fling everything away
         clock += dt;
+        advance(dt);
         float ease = Math.min(1, dt * 4);
         tiltX += (wantX - tiltX) * ease;
         tiltY += (wantY - tiltY) * ease;

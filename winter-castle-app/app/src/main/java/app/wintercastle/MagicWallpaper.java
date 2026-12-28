@@ -1,6 +1,7 @@
 package app.wintercastle;
 
 import android.app.WallpaperManager;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -15,8 +16,9 @@ import android.view.SurfaceHolder;
 
 /** The live wallpaper. Moves only while it is on screen, at about 30 frames a second, to spare the battery. */
 public class MagicWallpaper extends WallpaperService {
-    /** Coming back after this long shows the next picture. */
-    static final long NEW_PICTURE_AFTER_MS = 20_000;
+    /** Coming back to the home screen after this long shows the next picture. */
+    static final long NEW_PICTURE_AFTER_MS = 1_000;
+    static final float SECONDS_EACH = 25;
     private static final long FRAME_NS = 30_000_000;
 
     @Override
@@ -35,9 +37,26 @@ public class MagicWallpaper extends WallpaperService {
         public void onCreate(SurfaceHolder holder) {
             super.onCreate(holder);
             setTouchEventsEnabled(true);
-            scene = new MagicScene(MagicWallpaper.this, Picture.BUILT_IN.get(0));
+            begin();
             sounds = new MagicSounds(MagicWallpaper.this);
             sensors = getSystemService(SensorManager.class);
+        }
+
+        /** Picks up one picture after the last one shown. */
+        void begin() {
+            scene = new MagicScene(MagicWallpaper.this, Picture.after(MagicWallpaper.this, saved().getString("last", "")));
+            scene.autoEvery = SECONDS_EACH;
+            scene.onAuto = this::remember;
+            remember();
+        }
+
+        private SharedPreferences saved() {
+            return getSharedPreferences("magic", MODE_PRIVATE);
+        }
+
+        /** The phone may restart the wallpaper at any time; it then carries on instead of going back to the castle. */
+        private void remember() {
+            if (!isPreview()) saved().edit().putString("last", scene.picture().key()).apply();
         }
 
         @Override
@@ -57,7 +76,10 @@ public class MagicWallpaper extends WallpaperService {
             if (visible == showing) return;
             showing = visible;
             if (visible) {
-                if (hiddenAt > 0 && SystemClock.elapsedRealtime() - hiddenAt > NEW_PICTURE_AFTER_MS) scene.change(1);
+                if (hiddenAt > 0 && SystemClock.elapsedRealtime() - hiddenAt > NEW_PICTURE_AFTER_MS) {
+                    scene.change(1);
+                    remember();
+                }
                 Sensor s = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
                 if (s != null) sensors.registerListener(this, s, SensorManager.SENSOR_DELAY_UI);
                 go();

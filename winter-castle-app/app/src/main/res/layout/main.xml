@@ -17,4 +17,6 @@
         <Button android:id="@+id/allow_bell" style="@style/Wide" android:background="@drawable/pill_alarm" android:text="@string/allow_bell" android:textColor="@color/gold" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:shadowColor="#FF05010F" android:shadowRadius="8" android:text="@string/by_hand" android:textColor="@color/gold" android:textSize="12sp" />
     </LinearLayout>
+    <Button android:id="@+id/previous" style="@style/Arrow" android:layout_gravity="center_vertical|left" android:contentDescription="@string/previous" android:text="❮" />
+    <Button android:id="@+id/next" style="@style/Arrow" android:layout_gravity="center_vertical|right" android:contentDescription="@string/next" android:text="❯" />
 </FrameLayout>

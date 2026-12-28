@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
@@ -21,11 +22,13 @@ import java.util.List;
 /** The home screen widget: draws itself and handles the volume buttons. */
 public class CastleWidget extends AppWidgetProvider {
     static final String VOLUME_UP = "app.wintercastle.VOLUME_UP";
+    static final String NEXT = "app.wintercastle.NEXT";
     static final String VOLUME_DOWN = "app.wintercastle.VOLUME_DOWN";
     /** Row weights from widget.xml, used to cut the pictures to the right shape. */
     static final float[] ROWS = {1f, 2.6f, 1f, 2.2f};
     private static final int[] BANNERS = {R.drawable.art_banner, R.drawable.art_banner_dragon,
             R.drawable.art_banner_eaglehorse};
+    private static final long HALF_HOUR = 1_800_000;
     private static final int GAP = 5;
 
     @Override
@@ -35,6 +38,12 @@ public class CastleWidget extends AppWidgetProvider {
             c.getSystemService(AudioManager.class).adjustStreamVolume(AudioManager.STREAM_MUSIC,
                     VOLUME_UP.equals(action) ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER,
                     AudioManager.FLAG_SHOW_UI);
+            return;
+        }
+        if (NEXT.equals(action)) {
+            SharedPreferences saved = c.getSharedPreferences("magic", Context.MODE_PRIVATE);
+            saved.edit().putInt("turns", saved.getInt("turns", 0) + 1).apply();
+            refreshAll(c);
             return;
         }
         super.onReceive(c, i);
@@ -64,7 +73,9 @@ public class CastleWidget extends AppWidgetProvider {
     }
 
     static RemoteViews build(Context c, int widthDp, int heightDp) {
-        return build(c, widthDp, heightDp, System.currentTimeMillis());
+        // Each tap on the owl counts as one more half hour.
+        int turns = c.getSharedPreferences("magic", Context.MODE_PRIVATE).getInt("turns", 0);
+        return build(c, widthDp, heightDp, System.currentTimeMillis() + turns * HALF_HOUR);
     }
 
     static RemoteViews build(Context c, int widthDp, int heightDp, long now) {
@@ -90,8 +101,10 @@ public class CastleWidget extends AppWidgetProvider {
         open(c, v, R.id.calculator, OpenActivity.CALCULATOR);
         open(c, v, R.id.bell, OpenActivity.SILENT);
         PendingIntent app = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        for (int id : new int[]{R.id.banner, R.id.owl, R.id.tall_art}) v.setOnClickPendingIntent(id, app);
+        for (int id : new int[]{R.id.banner, R.id.tall_art}) v.setOnClickPendingIntent(id, app);
         v.setOnClickPendingIntent(R.id.torch, TorchService.toggle(c));
+        v.setOnClickPendingIntent(R.id.owl, PendingIntent.getBroadcast(
+                c, 0, new Intent(NEXT, null, c, CastleWidget.class), PendingIntent.FLAG_IMMUTABLE));
         for (String a : new String[]{VOLUME_UP, VOLUME_DOWN}) {
             v.setOnClickPendingIntent(a.equals(VOLUME_UP) ? R.id.vol_up : R.id.vol_down, PendingIntent.getBroadcast(
                     c, 0, new Intent(a, null, c, CastleWidget.class), PendingIntent.FLAG_IMMUTABLE));
@@ -101,7 +114,7 @@ public class CastleWidget extends AppWidgetProvider {
 
     /** A different picture every half hour, in step with the widget's own refresh. */
     private static int turn(int count, long millis) {
-        return (int) (millis / 1_800_000 % count);
+        return (int) (millis / HALF_HOUR % count);
     }
 
     private static void open(Context c, RemoteViews v, int id, String what) {

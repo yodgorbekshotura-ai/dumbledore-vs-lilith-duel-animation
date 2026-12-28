@@ -420,4 +420,61 @@ public class AppTest {
         assertEquals(View.GONE, remove.getVisibility());
         assertEquals(12, Picture.all(app).size());
     }
+
+    void play(MagicScene s, float seconds) throws Exception {
+        Canvas c = new Canvas(Bitmap.createBitmap(90, 160, Bitmap.Config.ARGB_8888));
+        for (float at = 0; at < seconds; at += .1f) s.draw(c, 90, 160, .1f);
+        Picture was = s.picture();
+        for (int i = 0; i < 100 && s.picture() == was; i++) { Thread.sleep(10); s.draw(c, 90, 160, 0); }
+    }
+
+    @Test @Config(sdk = {26, 34}) public void picturesMoveOnByThemselves() throws Exception {
+        MagicScene s = new MagicScene(app, Picture.BUILT_IN.get(0));
+        s.autoEvery = 7;
+        int[] calls = {0};
+        s.onAuto = () -> calls[0]++;
+        for (int i = 1; i <= 12; i++) {
+            play(s, 7.5f);
+            assertTrue("step " + i + " is " + s.picture().key(), s.picture().same(Picture.BUILT_IN.get(i % 12)));
+        }
+        assertEquals(12, calls[0]);
+        s.autoEvery = 0;
+        play(s, 30);
+        assertTrue(s.picture().same(Picture.BUILT_IN.get(0)));
+    }
+
+    @Test @Config(sdk = {26, 34}) public void arrowsChooseAndStopTheShow() {
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        MagicScene s = ((MagicView) a.findViewById(R.id.magic)).scene;
+        assertTrue(s.autoEvery > 0);
+        a.findViewById(R.id.next).performClick();
+        a.findViewById(R.id.next).performClick();
+        assertEquals("dragon", s.picture().sound);
+        a.findViewById(R.id.previous).performClick();
+        assertEquals("friends", s.picture().sound);
+        assertEquals(0, s.autoEvery, 0);
+    }
+
+    @Test @Config(sdk = {26, 34}) public void wallpaperCarriesOnAfterARestart() {
+        assertEquals("castle", Picture.after(app, "").key());
+        assertEquals("friends", Picture.after(app, "castle").key());
+        assertEquals("castle", Picture.after(app, "potions").key());
+        assertEquals("castle", Picture.after(app, "1-gone.jpg").key());
+        MagicWallpaper w = Robolectric.buildService(MagicWallpaper.class).create().get();
+        for (String want : new String[]{"castle", "friends", "dragon"}) {       // each new engine is a restart
+            MagicWallpaper.MagicEngine e = w.new MagicEngine() {
+                @Override public boolean isPreview() { return false; }     // there is no real window here
+            };
+            e.begin();
+            assertEquals(want, e.scene.picture().key());
+        }
+    }
+
+    @Test @Config(sdk = {26, 34}) public void owlOnTheWidgetChangesPictures() {
+        AppWidgetManager m = AppWidgetManager.getInstance(app);
+        shadowOf(m).createWidget(CastleWidget.class, R.layout.widget);
+        new CastleWidget().onReceive(app, new Intent(CastleWidget.NEXT));
+        new CastleWidget().onReceive(app, new Intent(CastleWidget.NEXT));
+        assertEquals(2, app.getSharedPreferences("magic", 0).getInt("turns", 0));
+    }
 }

@@ -29,6 +29,8 @@ public class MainActivity extends Activity {
         setContentView(R.layout.main);
         magic = findViewById(R.id.magic);
         magic.onChange = this::showRemove;
+        findViewById(R.id.previous).setOnClickListener(v -> magic.step(-1));
+        findViewById(R.id.next).setOnClickListener(v -> magic.step(1));
         findViewById(R.id.add_picture).setOnClickListener(v -> pickPicture());
         findViewById(R.id.remove_picture).setOnClickListener(v -> askRemove());
         findViewById(R.id.add_widget).setOnClickListener(v -> addWidget());
@@ -90,6 +92,7 @@ public class MainActivity extends Activity {
                     say(R.string.add_failed);
                     return;
                 }
+                magic.scene.autoEvery = 0;
                 magic.scene.show(p);
                 showRemove();
                 CastleWidget.refreshAll(this);
@@ -103,6 +106,7 @@ public class MainActivity extends Activity {
     }
 
     private void askRemove() {
+        magic.scene.autoEvery = 0;
         Picture p = magic.scene.picture();
         new AlertDialog.Builder(this).setMessage(R.string.remove_question)
                 .setPositiveButton(R.string.remove, (d, w) -> {

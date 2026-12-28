@@ -48,6 +48,16 @@ final class Picture {
         this.sound = n.substring(n.indexOf('-') + 1, n.length() - 4);
     }
 
+    /** Stays the same between runs, unlike a resource number. */
+    String key() { return file != null ? file.getName() : sound; }
+
+    /** The picture after the one with this key; the castle if there is no such picture. */
+    static Picture after(Context c, String key) {
+        List<Picture> l = all(c);
+        for (int i = 0; i < l.size(); i++) if (l.get(i).key().equals(key)) return l.get((i + 1) % l.size());
+        return l.get(0);
+    }
+
     boolean isOwn() { return file != null; }
 
     boolean same(Picture p) { return p != null && res == p.res && (file == null ? p.file == null : file.equals(p.file)); }
