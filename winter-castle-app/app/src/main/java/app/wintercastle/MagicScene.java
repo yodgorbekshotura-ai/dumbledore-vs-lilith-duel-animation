@@ -22,8 +22,9 @@ import java.util.Random;
  */
 class MagicScene {
     static final int[] PHOTOS = {R.drawable.photo_castle, R.drawable.photo_friends, R.drawable.photo_dragon,
-            R.drawable.photo_stag, R.drawable.photo_phoenix, R.drawable.photo_hall, R.drawable.photo_owl,
-            R.drawable.photo_potions};
+            R.drawable.photo_library, R.drawable.photo_stag, R.drawable.photo_treasure,
+            R.drawable.photo_phoenix, R.drawable.photo_hatchling, R.drawable.photo_hall,
+            R.drawable.photo_eaglehorse, R.drawable.photo_owl, R.drawable.photo_potions};
     private static final int[] GLOWS = {0xFFFFC34D, 0xFFFF7A3D, 0xFFC86BFF, 0xFF4DE8D0, 0xFFFF5FA8};
     private static final int EMBERS = 46, MAX_SPARKS = 220;
     private static final float FADE = 1.2f, REVEAL = 2.4f;

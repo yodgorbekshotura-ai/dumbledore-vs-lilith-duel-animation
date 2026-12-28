@@ -24,8 +24,10 @@ public class CastleWidget extends AppWidgetProvider {
     /** Row weights from widget.xml, used to cut the pictures to the right shape. */
     static final float[] ROWS = {1f, 2.6f, 1f, 2.2f};
     private static final int[] TALL = {R.drawable.photo_phoenix, R.drawable.photo_friends,
-            R.drawable.photo_stag, R.drawable.photo_potions, R.drawable.photo_hall};
-    private static final int[] BANNERS = {R.drawable.art_banner, R.drawable.art_banner_dragon};
+            R.drawable.photo_stag, R.drawable.photo_treasure, R.drawable.photo_potions,
+            R.drawable.photo_library, R.drawable.photo_hall, R.drawable.photo_hatchling};
+    private static final int[] BANNERS = {R.drawable.art_banner, R.drawable.art_banner_dragon,
+            R.drawable.art_banner_eaglehorse};
     private static final int GAP = 5;
 
     @Override

@@ -10,7 +10,7 @@ of drawn art and white, plus a live wallpaper with embers and touch sparks.
 
 - One resizable home screen widget (4 columns, about 5-6 rows): round buttons,
   wide pills, a castle banner with the clock.
-- A live wallpaper with eight scenes, or any of them as a still picture.
+- A live wallpaper with twelve scenes, or any of them as a still picture.
 - Direct: flashlight, volume up/down, silent mode (after a one-time permission).
 - Opens a screen: airplane mode, Bluetooth, mobile data, alarms, calculator, contacts.
 

@@ -262,4 +262,18 @@ public class AppTest {
         for (int i = 0; i < 2; i++) assertTrue(((android.widget.TextView) row.getChildAt(i)).getText().length() > 2);
         shot(v, "widget_clock", 0);
     }
+
+    @Test @Config(sdk = 34) public void newPictures() throws Exception {
+        for (int half : new int[]{2, 5}) { time = 1_800_000L * half; shot(widget(360, 560), "new_widget" + half, 0xFF1A1040); }
+        MagicScene s = new MagicScene(app, 0);
+        for (int i = 0; i < MagicScene.PHOTOS.length; i++) {
+            Bitmap b = Bitmap.createBitmap(540, 1200, Bitmap.Config.ARGB_8888);
+            for (int f = 0; f < 30; f++) s.draw(new Canvas(b), 540, 1200, .1f);
+            android.widget.ImageView v = new android.widget.ImageView(app);
+            v.setImageBitmap(b);
+            v.layout(0, 0, 540, 1200);
+            shot(v, "scene" + (char) ('a' + i), 0);
+            s.change(1);
+        }
+    }
 }
