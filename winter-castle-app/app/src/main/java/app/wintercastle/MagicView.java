@@ -7,9 +7,10 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
-/** Shows a MagicScene. Touch for sparks, swipe sideways for the next picture. */
+/** Shows a MagicScene. Touch for sparks and the picture's sound, swipe sideways for the next picture. */
 public class MagicView extends View {
     final MagicScene scene;
+    private MagicSounds sounds;
     private long last;
     private float downX;
 
@@ -17,6 +18,19 @@ public class MagicView extends View {
         super(c, a);
         scene = new MagicScene(c, 0);
         scene.startReveal();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        sounds = new MagicSounds(getContext());
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        sounds.release();
+        sounds = null;
+        super.onDetachedFromWindow();
     }
 
     @Override
@@ -39,8 +53,12 @@ public class MagicView extends View {
                 return true;
             case MotionEvent.ACTION_UP:
                 float moved = e.getX() - downX;
-                if (Math.abs(moved) > getWidth() * .2f) scene.change(moved < 0 ? 1 : -1);
-                else performClick();
+                if (Math.abs(moved) > getWidth() * .2f) {
+                    scene.change(moved < 0 ? 1 : -1);
+                    if (sounds != null) sounds.swipe();
+                } else {
+                    performClick();
+                }
                 return true;
             default:
                 return super.onTouchEvent(e);
@@ -49,6 +67,7 @@ public class MagicView extends View {
 
     @Override
     public boolean performClick() {
+        if (sounds != null) sounds.touch(scene.index());
         return super.performClick();
     }
 }

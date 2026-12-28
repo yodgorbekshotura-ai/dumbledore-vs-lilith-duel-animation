@@ -276,4 +276,67 @@ public class AppTest {
             s.change(1);
         }
     }
+
+    /** Records what SoundPool is asked to play. */
+    @org.robolectric.annotation.Implements(android.media.SoundPool.class)
+    public static class Speaker extends org.robolectric.shadows.ShadowSoundPool {
+        static final java.util.List<Integer> resources = new java.util.ArrayList<>();
+        private final java.util.Map<Integer, Integer> ids = new java.util.HashMap<>();
+        @org.robolectric.annotation.Implementation protected int load(Context c, int res, int priority) {
+            ids.put(ids.size() + 1, res);
+            return ids.size();
+        }
+        @org.robolectric.annotation.Implementation protected int play(int id, float l, float r, int p, int loop, float rate) {
+            resources.add(ids.get(id));
+            return 1;
+        }
+    }
+
+    void tap(View v, float fromX, float toX) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+        v.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 0, 0, fromX, 300, 0));
+        v.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 50, 1, toX, 300, 0));
+    }
+
+    @Test @Config(sdk = {26, 34}, shadows = Speaker.class) public void picturesMakeTheirOwnSound() {
+        assertEquals(MagicScene.PHOTOS.length, MagicSounds.FOR_PHOTO.length);
+        for (int i = 0; i < MagicScene.PHOTOS.length; i++)       // photo_owl goes with snd_owl, and so on
+            assertEquals(app.getResources().getResourceEntryName(MagicScene.PHOTOS[i]).substring(6),
+                    app.getResources().getResourceEntryName(MagicSounds.FOR_PHOTO[i]).substring(4));
+        Speaker.resources.clear();
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        View v = a.findViewById(R.id.magic);
+        tap(v, 100, 105);
+        tap(v, 900, 100);
+        tap(v, 100, 105);
+        assertEquals(java.util.Arrays.asList(R.raw.snd_castle, R.raw.snd_swipe, R.raw.snd_friends), Speaker.resources);
+
+        Speaker.resources.clear();
+        app.getSystemService(AudioManager.class).setRingerMode(AudioManager.RINGER_MODE_SILENT);
+        tap(v, 100, 105);
+        app.getSystemService(AudioManager.class).setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+        a.findViewById(R.id.sounds).performClick();
+        assertEquals(app.getString(R.string.sounds_off), ((android.widget.Button) a.findViewById(R.id.sounds)).getText().toString());
+        tap(v, 100, 105);
+        assertTrue("silent phone or sounds off", Speaker.resources.isEmpty());
+        a.findViewById(R.id.sounds).performClick();
+        tap(v, 100, 105);
+        assertEquals(1, Speaker.resources.size());
+    }
+
+    @Test @Config(sdk = {26, 34}, shadows = Speaker.class) public void wallpaperSoundsOnlyOnEmptySpaceTaps() {
+        MagicWallpaper w = Robolectric.buildService(MagicWallpaper.class).create().get();
+        MagicWallpaper.MagicEngine e = (MagicWallpaper.MagicEngine) w.onCreateEngine();
+        e.scene = new MagicScene(app, 2);
+        e.sounds = new MagicSounds(app);
+        Speaker.resources.clear();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+        e.onTouchEvent(android.view.MotionEvent.obtain(0, 0, 0, 100, 300, 0));
+        e.onCommand("android.wallpaper.touch", 1, 1, 0, null, false);
+        assertTrue(Speaker.resources.isEmpty());
+        e.onCommand(android.app.WallpaperManager.COMMAND_TAP, 1, 1, 0, null, false);
+        assertEquals(java.util.Arrays.asList(R.raw.snd_dragon), Speaker.resources);
+        e.sounds.release();
+        e.onCommand(android.app.WallpaperManager.COMMAND_TAP, 1, 1, 0, null, false);
+    }
 }

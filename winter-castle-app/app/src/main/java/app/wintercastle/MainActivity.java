@@ -9,6 +9,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.Toast;
 
 import java.io.IOException;
@@ -23,6 +24,15 @@ public class MainActivity extends Activity {
         findViewById(R.id.set_wallpaper).setOnClickListener(v -> setWallpaper(v));
         findViewById(R.id.set_live).setOnClickListener(v -> setLive());
         findViewById(R.id.allow_bell).setOnClickListener(v -> allowBell());
+        findViewById(R.id.sounds).setOnClickListener(v -> {
+            MagicSounds.setOn(this, !MagicSounds.on(this));
+            showSounds();
+        });
+        showSounds();
+    }
+
+    private void showSounds() {
+        ((Button) findViewById(R.id.sounds)).setText(MagicSounds.on(this) ? R.string.sounds_on : R.string.sounds_off);
     }
 
     @Override

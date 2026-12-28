@@ -17,7 +17,9 @@
     <string name="silent">Silent mode</string>
     <string name="allow_silent">Turn on Magic Castle here, then tap the bell again</string>
     <string name="cant_open">Couldn\'t find an app for that</string>
-    <string name="intro">Touch the picture for sparks. Swipe for the next one.</string>
+    <string name="intro">Touch the picture for sparks and sounds. Swipe for the next one.</string>
+    <string name="sounds_on">Sounds on</string>
+    <string name="sounds_off">Sounds off</string>
     <string name="add_widget">Add the widget</string>
     <string name="set_live">Bring my wallpaper to life</string>
     <string name="set_wallpaper">Use this picture without movement</string>

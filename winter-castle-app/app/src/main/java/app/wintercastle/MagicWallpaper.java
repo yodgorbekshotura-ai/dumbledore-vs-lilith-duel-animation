@@ -1,10 +1,12 @@
 package app.wintercastle;
 
+import android.app.WallpaperManager;
 import android.graphics.Canvas;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.service.wallpaper.WallpaperService;
 import android.view.Choreographer;
@@ -24,6 +26,7 @@ public class MagicWallpaper extends WallpaperService {
 
     class MagicEngine extends Engine implements Choreographer.FrameCallback, SensorEventListener {
         MagicScene scene;
+        MagicSounds sounds;
         private SensorManager sensors;
         private boolean showing, ready;
         private long lastFrame, hiddenAt;
@@ -33,6 +36,7 @@ public class MagicWallpaper extends WallpaperService {
             super.onCreate(holder);
             setTouchEventsEnabled(true);
             scene = new MagicScene(MagicWallpaper.this, 0);
+            sounds = new MagicSounds(MagicWallpaper.this);
             sensors = getSystemService(SensorManager.class);
         }
 
@@ -94,6 +98,13 @@ public class MagicWallpaper extends WallpaperService {
             else if (e.getActionMasked() == MotionEvent.ACTION_MOVE) scene.burst(e.getX(), e.getY(), 3, .4f);
         }
 
+        /** The home screen reports taps on empty space here, so icons and page swipes stay quiet. */
+        @Override
+        public Bundle onCommand(String action, int x, int y, int z, Bundle extras, boolean wantResult) {
+            if (WallpaperManager.COMMAND_TAP.equals(action)) sounds.touch(scene.index());
+            return super.onCommand(action, x, y, z, extras, wantResult);
+        }
+
         @Override
         public void onSensorChanged(SensorEvent e) {
             scene.tilt(e.values[0] / 5f, (e.values[1] - 6) / 5f);
@@ -105,6 +116,7 @@ public class MagicWallpaper extends WallpaperService {
         @Override
         public void onDestroy() {
             showing = false;
+            sounds.release();
             sensors.unregisterListener(this);
             Choreographer.getInstance().removeFrameCallback(this);
             super.onDestroy();
