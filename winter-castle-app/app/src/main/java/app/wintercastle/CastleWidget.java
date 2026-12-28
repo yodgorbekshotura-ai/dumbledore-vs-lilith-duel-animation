@@ -7,7 +7,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
@@ -17,15 +16,14 @@ import android.media.AudioManager;
 import android.os.Bundle;
 import android.widget.RemoteViews;
 
+import java.util.List;
+
 /** The home screen widget: draws itself and handles the volume buttons. */
 public class CastleWidget extends AppWidgetProvider {
     static final String VOLUME_UP = "app.wintercastle.VOLUME_UP";
     static final String VOLUME_DOWN = "app.wintercastle.VOLUME_DOWN";
     /** Row weights from widget.xml, used to cut the pictures to the right shape. */
     static final float[] ROWS = {1f, 2.6f, 1f, 2.2f};
-    private static final int[] TALL = {R.drawable.photo_phoenix, R.drawable.photo_friends,
-            R.drawable.photo_stag, R.drawable.photo_treasure, R.drawable.photo_potions,
-            R.drawable.photo_library, R.drawable.photo_hall, R.drawable.photo_hatchling};
     private static final int[] BANNERS = {R.drawable.art_banner, R.drawable.art_banner_dragon,
             R.drawable.art_banner_eaglehorse};
     private static final int GAP = 5;
@@ -73,9 +71,11 @@ public class CastleWidget extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         float total = 0;
         for (float r : ROWS) total += r;
-        v.setImageViewBitmap(R.id.banner_art, rounded(c, pick(BANNERS, now),
+        List<Picture> tall = Picture.all(c);
+        tall.remove(0);     // the castle is already in the banner
+        v.setImageViewBitmap(R.id.banner_art, rounded(c, new Picture(BANNERS[turn(BANNERS.length, now)], MagicSounds.NONE),
                 widthDp - 2 * GAP, heightDp * ROWS[1] / total - 2 * GAP, 28));
-        v.setImageViewBitmap(R.id.tall_art, rounded(c, pick(TALL, now),
+        v.setImageViewBitmap(R.id.tall_art, rounded(c, tall.get(turn(tall.size(), now)),
                 widthDp / 4f - 2 * GAP, heightDp * ROWS[3] / total - 2 * GAP, 40));
 
         v.setImageViewResource(R.id.torch, TorchService.lit ? R.drawable.btn_torch_on : R.drawable.btn_torch_off);
@@ -100,8 +100,8 @@ public class CastleWidget extends AppWidgetProvider {
     }
 
     /** A different picture every half hour, in step with the widget's own refresh. */
-    static int pick(int[] pictures, long millis) {
-        return pictures[(int) (millis / 1_800_000 % pictures.length)];
+    private static int turn(int count, long millis) {
+        return (int) (millis / 1_800_000 % count);
     }
 
     private static void open(Context c, RemoteViews v, int id, String what) {
@@ -110,16 +110,11 @@ public class CastleWidget extends AppWidgetProvider {
     }
 
     /** Crops a picture to fill the given size and rounds its corners. */
-    static Bitmap rounded(Context c, int res, float wDp, float hDp, float radiusDp) {
+    static Bitmap rounded(Context c, Picture picture, float wDp, float hDp, float radiusDp) {
         float d = Math.min(c.getResources().getDisplayMetrics().density, 1200f / Math.max(wDp, hDp));
         int w = Math.max(1, Math.round(wDp * d)), h = Math.max(1, Math.round(hDp * d));
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inScaled = false;
-        o.inJustDecodeBounds = true;
-        BitmapFactory.decodeResource(c.getResources(), res, o);
-        o.inSampleSize = Integer.highestOneBit(Math.max(1, Math.min(o.outWidth / w, o.outHeight / h)));
-        o.inJustDecodeBounds = false;
-        Bitmap src = BitmapFactory.decodeResource(c.getResources(), res, o);
+        Bitmap src = picture.load(c.getResources(), w, h);
+        if (src == null) src = Picture.BUILT_IN.get(0).load(c.getResources(), w, h);
         float s = Math.max((float) w / src.getWidth(), (float) h / src.getHeight());
         Matrix fit = new Matrix();
         fit.setScale(s, s);

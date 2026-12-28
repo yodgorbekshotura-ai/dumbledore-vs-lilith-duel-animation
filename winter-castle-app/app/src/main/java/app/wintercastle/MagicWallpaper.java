@@ -35,7 +35,7 @@ public class MagicWallpaper extends WallpaperService {
         public void onCreate(SurfaceHolder holder) {
             super.onCreate(holder);
             setTouchEventsEnabled(true);
-            scene = new MagicScene(MagicWallpaper.this, 0);
+            scene = new MagicScene(MagicWallpaper.this, Picture.BUILT_IN.get(0));
             sounds = new MagicSounds(MagicWallpaper.this);
             sensors = getSystemService(SensorManager.class);
         }
@@ -101,7 +101,7 @@ public class MagicWallpaper extends WallpaperService {
         /** The home screen reports taps on empty space here, so icons and page swipes stay quiet. */
         @Override
         public Bundle onCommand(String action, int x, int y, int z, Bundle extras, boolean wantResult) {
-            if (WallpaperManager.COMMAND_TAP.equals(action)) sounds.touch(scene.index());
+            if (WallpaperManager.COMMAND_TAP.equals(action)) sounds.touch(scene.picture().sound);
             return super.onCommand(action, x, y, z, extras, wantResult);
         }
 

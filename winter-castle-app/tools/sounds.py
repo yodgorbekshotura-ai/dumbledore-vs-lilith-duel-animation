@@ -75,7 +75,26 @@ def swipe():
     d = .5; x = t(d); s = sum(band(noise(d), c, c * 1.7) * np.exp(-((x - (i + 1) * .075) / .07) ** 2) for i, c in enumerate((400, 800, 1500, 2600, 4200)))
     return mix(.8, (0, s, .8), (.15, sparkle(.6, 6), .5))
 
-for make in (castle, friends, dragon, library, stag, treasure, phoenix, hatchling, hall, eaglehorse, owl, potions, swipe):
+def unicorn():
+    x = t(.9); f = (900 + 420 * np.exp(-x * 2.2)) * (1 + .035 * np.sin(2 * np.pi * 13 * x)); whinny = (tone(f) + .45 * tone(2 * f) + .2 * tone(3 * f)) * (.75 + .25 * np.sin(2 * np.pi * 13 * x)) * shape(.9, .05, .6)
+    return room(mix(2.0, (0, bell(1047, 1.2), .35), (.12, bell(1319, 1.1), .3), (.24, bell(1568, 1.1), .3), (.45, whinny, .3), (.5, sparkle(1.3, 8), .35)), wet=.5)
+def sea():
+    x = t(2.2); wave = low(noise(2.2), 1400) * np.sin(np.pi * x / 2.2) ** 2 * 2
+    v = t(1.4); f = 587 + 110 * np.sin(np.pi * v / 1.4) + 7 * np.sin(2 * np.pi * 5.5 * v)
+    return room(mix(2.2, (0, wave, .7), (.5, (tone(f) + .25 * tone(2 * f)) * shape(1.4, .25, .8), .4)), wet=.6)
+def train():
+    whistle = sum(tone(np.minimum(1, .93 + t(1.0) * .6) * f) for f in (523, 622, 740, 880)) / 4 * shape(1.0, .06, .3) + .1 * band(noise(1.0), 1500, 5000) * shape(1.0, .05, .3)
+    chuff = lambda: band(noise(.16), 150, 2600) * np.exp(-t(.16) * 22)
+    return room(mix(2.0, (0, whistle, .6), *[(.95 + i * .2, chuff(), 1.1) for i in range(5)]), wet=.4)
+def wolf():
+    x = t(1.9); f = np.interp(x, [0, .35, 1.2, 1.9], [290, 520, 500, 360]) + 5 * np.sin(2 * np.pi * 5 * x)
+    return room((tone(f) + .4 * tone(2 * f) + .16 * tone(3 * f)) * shape(1.9, .2, .9) + .02 * band(noise(1.9), 400, 1500), wet=.7)
+def fairies():
+    def giggle(f): return mix(.6, *[(i * .085, (lambda x: (tone(f * (1.12 - .05 * i) * (1 + .25 * np.sin(np.pi * x / .07))) + .3 * tone(2 * f * (1 + .25 * np.sin(np.pi * x / .07)))) * np.sin(np.pi * x / .07))(t(.07)), .6 - .06 * i) for i in range(6)])
+    return room(mix(1.8, *[(i * .09, bell(f, .6), .3) for i, f in enumerate((2093, 2637, 3136, 2637, 3520))], (.4, giggle(1250), .4), (.85, giggle(1500), .35)), wet=.4)
+
+for make in (castle, friends, dragon, library, stag, treasure, phoenix, hatchling, hall, eaglehorse, owl, potions, swipe,
+             unicorn, sea, train, wolf, fairies):
     y = make(); y = y - y.mean()
     fade = int(.05 * SR); y[-fade:] *= np.linspace(1, 0, fade); y[:88] *= np.linspace(0, 1, 88)
     y = y / np.abs(y).max()

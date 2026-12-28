@@ -3,7 +3,6 @@ package app.wintercastle;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
@@ -14,6 +13,7 @@ import android.graphics.PorterDuffXfermode;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
 
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -21,14 +21,11 @@ import java.util.Random;
  * drifting embers, shooting stars, and sparks that follow a finger. Used from one thread.
  */
 class MagicScene {
-    static final int[] PHOTOS = {R.drawable.photo_castle, R.drawable.photo_friends, R.drawable.photo_dragon,
-            R.drawable.photo_library, R.drawable.photo_stag, R.drawable.photo_treasure,
-            R.drawable.photo_phoenix, R.drawable.photo_hatchling, R.drawable.photo_hall,
-            R.drawable.photo_eaglehorse, R.drawable.photo_owl, R.drawable.photo_potions};
     private static final int[] GLOWS = {0xFFFFC34D, 0xFFFF7A3D, 0xFFC86BFF, 0xFF4DE8D0, 0xFFFF5FA8};
     private static final int EMBERS = 46, MAX_SPARKS = 220;
     private static final float FADE = 1.2f, REVEAL = 2.4f;
 
+    private final Context context;
     private final Resources res;
     private final float density;
     private final Random random = new Random();
@@ -44,13 +41,14 @@ class MagicScene {
     private final float[][] sparks = new float[MAX_SPARKS][];
     private int nextSpark;
 
-    private int index;
+    private Picture picture;
     private Bitmap now, before;
     private float fade = 1, clock, reveal = REVEAL;
     private float tiltX, tiltY, wantX, wantY;
     private float starIn = 2, starAge = 9, starX, starY;
 
-    MagicScene(Context c, int startIndex) {
+    MagicScene(Context c, Picture first) {
+        context = c;
         res = c.getResources();
         density = res.getDisplayMetrics().density;
         add.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
@@ -60,8 +58,8 @@ class MagicScene {
         for (int i = 0; i < EMBERS; i++) embers[i] = new float[]{random.nextFloat(), random.nextFloat(),
                 .012f + random.nextFloat() * .04f, 3 + random.nextFloat() * random.nextFloat() * 13,
                 random.nextFloat() * 6.28f, random.nextInt(GLOWS.length)};
-        index = Math.floorMod(startIndex, PHOTOS.length);
-        now = load(index);
+        picture = first;
+        now = load(first);
     }
 
     private static Bitmap glowSprite(int colour) {
@@ -73,19 +71,24 @@ class MagicScene {
         return b;
     }
 
-    private Bitmap load(int i) {
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inScaled = false;
-        return BitmapFactory.decodeResource(res, PHOTOS[i], o);
+    private Bitmap load(Picture p) {
+        int w = res.getDisplayMetrics().widthPixels, h = res.getDisplayMetrics().heightPixels;
+        Bitmap b = p.load(res, w, h);
+        return b != null ? b : Picture.BUILT_IN.get(0).load(res, w, h);
     }
 
-    int index() { return index; }
+    Picture picture() { return picture; }
 
-    /** Crossfades to another picture. Step is +1 or -1. */
+    /** Crossfades to a neighbouring picture. Step is +1 or -1. Reads the list afresh, so new pictures turn up. */
     void change(int step) {
-        index = Math.floorMod(index + step, PHOTOS.length);
+        List<Picture> all = Picture.all(context);
+        show(all.get(Math.floorMod(Picture.find(all, picture) + step, all.size())));
+    }
+
+    void show(Picture p) {
+        picture = p;
         before = now;
-        now = load(index);
+        now = load(p);
         fade = 0;
     }
 

@@ -205,22 +205,22 @@ public class AppTest {
     }
 
     @Test public void everyPictureLoadsAndSwipingWrapsAround() {
-        MagicScene s = new MagicScene(app, 0);
+        MagicScene s = new MagicScene(app, Picture.BUILT_IN.get(0));
         Bitmap b = Bitmap.createBitmap(90, 160, Bitmap.Config.ARGB_8888);
-        for (int i = 0; i < MagicScene.PHOTOS.length; i++) {
+        for (int i = 0; i < Picture.BUILT_IN.size(); i++) {
             for (int f = 0; f < 15; f++) s.draw(new Canvas(b), 90, 160, .1f);
             long light = 0;
             for (int y = 0; y < 160; y += 8) for (int x = 0; x < 90; x += 6) light += b.getPixel(x, y) & 0xFF;
             assertTrue("picture " + i + " is blank", light > 2000);
             s.change(1);
         }
-        assertEquals(0, s.index());
+        assertSame(Picture.BUILT_IN.get(0), s.picture());
         s.change(-1);
-        assertEquals(MagicScene.PHOTOS.length - 1, s.index());
+        assertSame(Picture.BUILT_IN.get(Picture.BUILT_IN.size() - 1), s.picture());
     }
 
     @Test public void sparksFadeAndNeverPileUp() {
-        MagicScene s = new MagicScene(app, 0);
+        MagicScene s = new MagicScene(app, Picture.BUILT_IN.get(0));
         Bitmap b = Bitmap.createBitmap(90, 160, Bitmap.Config.ARGB_8888);
         for (int i = 0; i < 500; i++) s.burst(40, 40, 24, 1);
         assertTrue(s.liveSparks() <= 220);
@@ -233,10 +233,10 @@ public class AppTest {
     @Test public void liveWallpaperSurvivesHidingAndShowing() {
         MagicWallpaper w = Robolectric.buildService(MagicWallpaper.class).create().get();
         MagicWallpaper.MagicEngine e = (MagicWallpaper.MagicEngine) w.onCreateEngine();
-        e.scene = new MagicScene(app, 0);
+        e.scene = new MagicScene(app, Picture.BUILT_IN.get(0));
         e.onSurfaceDestroyed(null);
         e.doFrame(1);
-        assertEquals(0, e.scene.index());
+        assertSame(Picture.BUILT_IN.get(0), e.scene.picture());
     }
 
     @Test @Config(sdk = 34) public void setupPictures() throws Exception {
@@ -265,8 +265,8 @@ public class AppTest {
 
     @Test @Config(sdk = 34) public void newPictures() throws Exception {
         for (int half : new int[]{2, 5}) { time = 1_800_000L * half; shot(widget(360, 560), "new_widget" + half, 0xFF1A1040); }
-        MagicScene s = new MagicScene(app, 0);
-        for (int i = 0; i < MagicScene.PHOTOS.length; i++) {
+        MagicScene s = new MagicScene(app, Picture.BUILT_IN.get(0));
+        for (int i = 0; i < Picture.BUILT_IN.size(); i++) {
             Bitmap b = Bitmap.createBitmap(540, 1200, Bitmap.Config.ARGB_8888);
             for (int f = 0; f < 30; f++) s.draw(new Canvas(b), 540, 1200, .1f);
             android.widget.ImageView v = new android.widget.ImageView(app);
@@ -299,10 +299,13 @@ public class AppTest {
     }
 
     @Test @Config(sdk = {26, 34}, shadows = Speaker.class) public void picturesMakeTheirOwnSound() {
-        assertEquals(MagicScene.PHOTOS.length, MagicSounds.FOR_PHOTO.length);
-        for (int i = 0; i < MagicScene.PHOTOS.length; i++)       // photo_owl goes with snd_owl, and so on
-            assertEquals(app.getResources().getResourceEntryName(MagicScene.PHOTOS[i]).substring(6),
-                    app.getResources().getResourceEntryName(MagicSounds.FOR_PHOTO[i]).substring(4));
+        for (Picture p : Picture.BUILT_IN) {       // photo_owl goes with snd_owl, and so on
+            assertEquals("photo_" + p.sound, app.getResources().getResourceEntryName(p.res));
+            assertTrue(java.util.Arrays.asList(MagicSounds.NAMES).contains(p.sound));
+        }
+        for (int i = 0; i < MagicSounds.NAMES.length; i++)
+            assertEquals("snd_" + MagicSounds.NAMES[i], app.getResources().getResourceEntryName(MagicSounds.FILES[i]));
+        assertEquals(MagicSounds.NAMES.length + 1, app.getResources().getStringArray(R.array.sound_names).length);
         Speaker.resources.clear();
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
         View v = a.findViewById(R.id.magic);
@@ -327,7 +330,7 @@ public class AppTest {
     @Test @Config(sdk = {26, 34}, shadows = Speaker.class) public void wallpaperSoundsOnlyOnEmptySpaceTaps() {
         MagicWallpaper w = Robolectric.buildService(MagicWallpaper.class).create().get();
         MagicWallpaper.MagicEngine e = (MagicWallpaper.MagicEngine) w.onCreateEngine();
-        e.scene = new MagicScene(app, 2);
+        e.scene = new MagicScene(app, Picture.BUILT_IN.get(2));
         e.sounds = new MagicSounds(app);
         Speaker.resources.clear();
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
@@ -338,5 +341,83 @@ public class AppTest {
         assertEquals(java.util.Arrays.asList(R.raw.snd_dragon), Speaker.resources);
         e.sounds.release();
         e.onCommand(android.app.WallpaperManager.COMMAND_TAP, 1, 1, 0, null, false);
+    }
+
+    android.net.Uri galleryPicture(int w, int h) throws Exception {
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        b.eraseColor(0xFFCC2288);
+        File f = File.createTempFile("gallery", ".png");
+        try (FileOutputStream o = new FileOutputStream(f)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        return android.net.Uri.fromFile(f);
+    }
+
+    @Test @Config(sdk = {26, 34}) public void ownPicturesAreKeptShownAndRemoved() throws Exception {
+        assertEquals(12, Picture.all(app).size());
+        Picture one = Picture.add(app, galleryPicture(900, 1600), "wolf");
+        Thread.sleep(3);
+        Picture two = Picture.add(app, galleryPicture(6000, 400), MagicSounds.NONE);
+        java.util.List<Picture> all = Picture.all(app);
+        assertEquals(14, all.size());
+        assertTrue(all.get(0).same(Picture.BUILT_IN.get(0)) && all.get(1).same(two) && all.get(2).same(one));
+        assertEquals("wolf", all.get(2).sound);
+        Bitmap wide = all.get(1).load(app.getResources(), 1, 400);
+        assertTrue("" + wide.getWidth(), wide.getWidth() <= 3000);
+        for (int k = 0; k < 14; k++) { time = 1_800_000L * k; widget(340, 500); }
+
+        MagicScene s = new MagicScene(app, all.get(0));
+        s.change(2);
+        assertTrue(s.picture().same(one));
+        Bitmap b = Bitmap.createBitmap(90, 160, Bitmap.Config.ARGB_8888);
+        for (int f = 0; f < 15; f++) s.draw(new Canvas(b), 90, 160, .1f);
+        assertTrue(android.graphics.Color.red(b.getPixel(45, 80)) > 150);
+        assertTrue(one.delete());
+        new MagicScene(app, one).draw(new Canvas(b), 90, 160, .1f);     // file gone: falls back, no crash
+        s.change(1);
+        assertFalse(s.picture().same(one));
+        assertTrue(two.delete());
+        assertEquals(12, Picture.all(app).size());
+    }
+
+    @Test @Config(sdk = {26, 34}) public void brokenFilesAreRefused() throws Exception {
+        File f = File.createTempFile("broken", ".jpg");
+        try (FileOutputStream o = new FileOutputStream(f)) { o.write("not a picture".getBytes()); }
+        try {
+            Picture.add(app, android.net.Uri.fromFile(f), "owl");
+            fail("accepted a broken file");
+        } catch (java.io.IOException | RuntimeException expected) { }
+        assertEquals(12, Picture.all(app).size());
+    }
+
+    @Test @Config(sdk = {26, 34}, shadows = Speaker.class) public void addingThroughTheButton() throws Exception {
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        View remove = a.findViewById(R.id.remove_picture);
+        assertEquals(View.GONE, remove.getVisibility());
+        a.findViewById(R.id.add_picture).performClick();
+        assertEquals(Intent.ACTION_GET_CONTENT, shadowOf(a).getNextStartedActivity().getAction());
+        a.onActivityResult(MainActivity.PICK, android.app.Activity.RESULT_CANCELED, null);
+        assertNull(org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog());
+        a.onActivityResult(MainActivity.PICK, android.app.Activity.RESULT_OK, new Intent().setData(galleryPicture(900, 1600)));
+        android.app.AlertDialog d = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+        Speaker.resources.clear();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
+        shadowOf(d).clickOnItem(15);
+        assertEquals(java.util.Arrays.asList(R.raw.snd_wolf), Speaker.resources);
+        d.getButton(-1).performClick();
+        MagicScene s = ((MagicView) a.findViewById(R.id.magic)).scene;
+        for (int i = 0; i < 200 && !s.picture().isOwn(); i++) { Thread.sleep(20); shadowOf(Looper.getMainLooper()).idle(); }
+        assertEquals("wolf", s.picture().sound);
+        assertEquals(View.VISIBLE, remove.getVisibility());
+        View root = a.getWindow().getDecorView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(root.getWidth(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(root.getHeight(), View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, root.getWidth(), root.getHeight());
+        Canvas c = new Canvas(Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888));
+        for (int f = 0; f < 90; f++) s.draw(c, root.getWidth(), root.getHeight(), .033f);
+        shot(root, "own", 0);
+        remove.performClick();
+        org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertFalse(s.picture().isOwn());
+        assertEquals(View.GONE, remove.getVisibility());
+        assertEquals(12, Picture.all(app).size());
     }
 }
