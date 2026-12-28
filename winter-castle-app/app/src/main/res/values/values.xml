@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Magic Castle</string>
+    <string name="widget_about">Quick buttons in a magic castle</string>
+    <string name="airplane">Airplane mode</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="data">Mobile data</string>
+    <string name="family">Family</string>
+    <string name="alarm">Alarm</string>
+    <string name="torch">Flashlight</string>
+    <string name="torch_on">Flashlight is on</string>
+    <string name="torch_off">Tap to turn it off</string>
+    <string name="no_torch">The flashlight isn\'t available right now</string>
+    <string name="vol_up">Volume up</string>
+    <string name="vol_down">Volume down</string>
+    <string name="calculator">Calculator</string>
+    <string name="silent">Silent mode</string>
+    <string name="allow_silent">Turn on Magic Castle here, then tap the bell again</string>
+    <string name="cant_open">Couldn\'t find an app for that</string>
+    <string name="intro">Touch the picture for sparks and sounds. Use the arrows to choose.</string>
+    <string name="next">Next picture</string>
+    <string name="previous">Previous picture</string>
+    <string name="sounds_on">Sounds on</string>
+    <string name="sounds_off">Sounds off</string>
+    <string name="add_picture">Add my own picture</string>
+    <string name="choose_sound">Tap to hear, then choose its sound</string>
+    <string name="add">Add</string>
+    <string name="added">Added. It will show up in your wallpaper too.</string>
+    <string name="add_failed">I couldn\'t open that picture. Try another one.</string>
+    <string name="remove_picture">Remove this picture</string>
+    <string name="remove_question">Remove this picture from Magic Castle? The one in your gallery stays.</string>
+    <string name="remove">Remove</string>
+    <string-array name="sound_names">
+        <item>Castle bell</item>
+        <item>Coins and firebird</item>
+        <item>Dragon</item>
+        <item>Fluttering pages</item>
+        <item>Magic harp</item>
+        <item>Shower of coins</item>
+        <item>Phoenix song</item>
+        <item>Baby dragon</item>
+        <item>Candle choir</item>
+        <item>Wings and eagle cry</item>
+        <item>Owl</item>
+        <item>Bubbling potion</item>
+        <item>Unicorn</item>
+        <item>Sea song</item>
+        <item>Steam train</item>
+        <item>Wolf howl</item>
+        <item>Fairies</item>
+        <item>No sound</item>
+    </string-array>
+    <string name="add_widget">Add the widget</string>
+    <string name="set_live">Bring my wallpaper to life</string>
+    <string name="set_wallpaper">Use this picture without movement</string>
+    <string name="no_live">Your phone doesn\'t offer live wallpapers. Use the still picture instead.</string>
+    <string name="live_about">Moving pictures, embers and sparks under your finger</string>
+    <string name="allow_bell">Allow the silent button</string>
+    <string name="by_hand">If nothing appears, press and hold an empty spot on your home screen, tap Widgets and look for Magic Castle.</string>
+    <string name="wallpaper_done">Wallpaper set</string>
+    <string name="wallpaper_failed">Your phone wouldn\'t let me set the wallpaper</string>
+    <color name="gold">#FFE3A3</color>
+    <color name="night">#070316</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+    </style>
+    <style name="Cell">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">5dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+    <style name="Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:baselineAligned">false</item>
+    </style>
+    <style name="Col">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="Stack">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">5dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+    <style name="PillText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">9dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9dp</item>
+        <item name="android:autoSizeMaxTextSize">15dp</item>
+        <item name="android:textColor">@color/gold</item>
+    </style>
+    <style name="Wide">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style name="Arrow">
+        <item name="android:layout_width">52dp</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_margin">14dp</item>
+        <item name="android:background">@drawable/pill_second</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textColor">@color/gold</item>
+        <item name="android:textSize">26sp</item>
+    </style>
+    <style name="Small">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:layout_marginEnd">10dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/gold</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+</resources>
