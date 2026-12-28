@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Magic Castle</string>
+    <string name="widget_about">Quick buttons in a magic castle</string>
+    <string name="airplane">Airplane mode</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="data">Mobile data</string>
+    <string name="family">Family</string>
+    <string name="alarm">Alarm</string>
+    <string name="torch">Flashlight</string>
+    <string name="torch_on">Flashlight is on</string>
+    <string name="torch_off">Tap to turn it off</string>
+    <string name="no_torch">The flashlight isn\'t available right now</string>
+    <string name="vol_up">Volume up</string>
+    <string name="vol_down">Volume down</string>
+    <string name="calculator">Calculator</string>
+    <string name="silent">Silent mode</string>
+    <string name="allow_silent">Turn on Magic Castle here, then tap the bell again</string>
+    <string name="cant_open">Couldn\'t find an app for that</string>
+    <string name="intro">Touch the picture for sparks. Swipe for the next one.</string>
+    <string name="add_widget">Add the widget</string>
+    <string name="set_live">Bring my wallpaper to life</string>
+    <string name="set_wallpaper">Use this picture without movement</string>
+    <string name="no_live">Your phone doesn\'t offer live wallpapers. Use the still picture instead.</string>
+    <string name="live_about">Moving pictures, embers and sparks under your finger</string>
+    <string name="allow_bell">Allow the silent button</string>
+    <string name="by_hand">If nothing appears, press and hold an empty spot on your home screen, tap Widgets and look for Magic Castle.</string>
+    <string name="wallpaper_done">Wallpaper set</string>
+    <string name="wallpaper_failed">Your phone wouldn\'t let me set the wallpaper</string>
+    <color name="gold">#FFE3A3</color>
+    <color name="night">#070316</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+    </style>
+    <style name="Cell">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">5dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+    <style name="Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:baselineAligned">false</item>
+    </style>
+    <style name="Col">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="Stack">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">5dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+    <style name="PillText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">9dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9dp</item>
+        <item name="android:autoSizeMaxTextSize">15dp</item>
+        <item name="android:textColor">@color/gold</item>
+    </style>
+    <style name="Wide">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+</resources>

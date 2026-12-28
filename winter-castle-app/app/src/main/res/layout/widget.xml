@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The row weights here must match the ones in CastleWidget.ROWS. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/Row">
+        <ImageView android:id="@+id/airplane" style="@style/Cell" android:contentDescription="@string/airplane" android:src="@drawable/btn_airplane" />
+        <ImageView android:id="@+id/bluetooth" style="@style/Cell" android:contentDescription="@string/bluetooth" android:src="@drawable/btn_bluetooth" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2">
+            <LinearLayout android:id="@+id/data" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="5dp" android:background="@drawable/pill_data" android:gravity="center_vertical" android:paddingStart="17dp" android:paddingEnd="12dp">
+                <ImageView android:layout_width="27dp" android:layout_height="27dp" android:importantForAccessibility="no" android:src="@drawable/ic_bars" />
+                <TextView style="@style/PillText" android:text="@string/data" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <FrameLayout style="@style/Row" android:layout_weight="2.6">
+        <FrameLayout android:id="@+id/banner" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="5dp">
+            <ImageView android:id="@+id/banner_art" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="fitXY" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="27" android:baselineAligned="false" android:orientation="horizontal" android:paddingStart="18dp" android:paddingTop="9dp" android:paddingEnd="18dp">
+                    <TextClock android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:autoSizeMaxTextSize="44dp" android:autoSizeMinTextSize="14dp" android:format12Hour="h:mm" android:format24Hour="H:mm" android:gravity="start|center_vertical" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:fontFamily="serif" android:maxLines="1" android:shadowColor="#CC05010F" android:shadowDy="2" android:shadowRadius="6" android:textColor="@color/gold" android:textStyle="bold" />
+                    <TextClock android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:autoSizeMaxTextSize="16dp" android:autoSizeMinTextSize="9dp" android:format12Hour="EEE, d MMMM" android:format24Hour="EEE, d MMMM" android:gravity="end|center_vertical" android:autoSizeTextType="uniform" android:fontFamily="serif" android:maxLines="1" android:shadowColor="#CC05010F" android:shadowDy="2" android:shadowRadius="6" android:textColor="@color/gold" android:textStyle="bold" />
+                </LinearLayout>
+                <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="73" />
+            </LinearLayout>
+        </FrameLayout>
+    </FrameLayout>
+
+    <LinearLayout style="@style/Row">
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+            <LinearLayout android:id="@+id/family" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="5dp" android:background="@drawable/pill_family" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp">
+                <ImageView android:layout_width="38dp" android:layout_height="38dp" android:importantForAccessibility="no" android:src="@drawable/ic_heart" />
+                <TextView style="@style/PillText" android:text="@string/family" />
+            </LinearLayout>
+        </FrameLayout>
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+            <LinearLayout android:id="@+id/alarm" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="5dp" android:background="@drawable/pill_alarm" android:gravity="center_vertical" android:paddingStart="13dp" android:paddingEnd="11dp">
+                <ImageView android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" android:src="@drawable/ic_alarm" />
+                <TextView style="@style/PillText" android:text="@string/alarm" />
+                <ImageView android:layout_width="34dp" android:layout_height="32dp" android:importantForAccessibility="no" android:src="@drawable/ic_hat" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout style="@style/Row" android:layout_weight="2.2">
+        <LinearLayout style="@style/Col">
+            <ImageView android:id="@+id/torch" style="@style/Stack" android:contentDescription="@string/torch" android:src="@drawable/btn_torch_off" />
+            <ImageView android:id="@+id/owl" style="@style/Stack" android:contentDescription="@string/app_name" android:src="@drawable/art_owl" />
+        </LinearLayout>
+        <LinearLayout style="@style/Col" android:layout_margin="5dp">
+            <ImageView android:id="@+id/vol_up" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/vol_top" android:contentDescription="@string/vol_up" android:padding="18dp" android:src="@drawable/ic_speaker" />
+            <ImageView android:id="@+id/vol_down" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/vol_bottom" android:contentDescription="@string/vol_down" android:padding="8dp" android:src="@drawable/ic_crest" />
+        </LinearLayout>
+        <ImageView android:id="@+id/tall_art" style="@style/Cell" android:contentDescription="@string/app_name" android:scaleType="fitXY" />
+        <LinearLayout style="@style/Col">
+            <ImageView android:id="@+id/calculator" style="@style/Stack" android:contentDescription="@string/calculator" android:src="@drawable/btn_calculator" />
+            <ImageView android:id="@+id/bell" style="@style/Stack" android:contentDescription="@string/silent" android:src="@drawable/btn_bell_on" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

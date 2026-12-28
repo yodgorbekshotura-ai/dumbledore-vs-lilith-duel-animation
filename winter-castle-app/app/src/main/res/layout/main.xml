@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <app.wintercastle.MagicView android:id="@+id/magic" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/live_about" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:shadowColor="#FF05010F" android:shadowRadius="14" android:text="@string/app_name" android:textColor="@color/gold" android:textSize="38sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:shadowColor="#FF05010F" android:shadowRadius="8" android:text="@string/intro" android:textColor="@color/gold" android:textSize="15sp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="vertical" android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingBottom="12dp">
+        <Button android:id="@+id/set_live" style="@style/Wide" android:background="@drawable/pill_main" android:text="@string/set_live" android:textColor="@color/gold" />
+        <Button android:id="@+id/add_widget" style="@style/Wide" android:background="@drawable/pill_family" android:text="@string/add_widget" android:textColor="@color/gold" />
+        <Button android:id="@+id/set_wallpaper" style="@style/Wide" android:background="@drawable/pill_second" android:text="@string/set_wallpaper" android:textColor="@color/gold" />
+        <Button android:id="@+id/allow_bell" style="@style/Wide" android:background="@drawable/pill_alarm" android:text="@string/allow_bell" android:textColor="@color/gold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:shadowColor="#FF05010F" android:shadowRadius="8" android:text="@string/by_hand" android:textColor="@color/gold" android:textSize="12sp" />
+    </LinearLayout>
+</FrameLayout>
